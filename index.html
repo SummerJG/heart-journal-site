@@ -51,12 +51,6 @@ footer{text-align:center;color:#b49ca6;font-size:11px;line-height:1.6;padding:16
 <section class="panel hidden" id="authPanel">
 <div class="authline"><div><h2 style="margin:0">내 계정</h2><div class="email" id="who"></div></div><button class="secondary" id="logoutBtn">로그아웃</button></div>
 <hr>
-<div id="changePasswordBox">
-<label for="newPassword">새 비밀번호 설정</label>
-<input id="newPassword" type="password" minlength="6" placeholder="새 비밀번호 6자 이상" autocomplete="new-password">
-<button class="secondary" id="changePasswordBtn" style="width:100%;margin-top:9px">비밀번호 변경하기</button>
-<div class="status" id="passwordStatus"></div>
-</div>
 <div id="authForms">
 <label for="email">이메일</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email">
 <label for="password">비밀번호</label><input id="password" type="password" placeholder="6자 이상" autocomplete="current-password">
@@ -177,16 +171,6 @@ $('saveRecoveryPasswordBtn').onclick=async()=>{
  msg('passwordStatus','비밀번호를 새롭게 설정했어요. 다음 로그인부터 새 비밀번호를 사용하면 돼요. 💗');
 };
 $('logoutBtn').onclick=async()=>{if(supabase)await supabase.auth.signOut();user=null;entries=[];showAuth();render()};
-$('changePasswordBtn').onclick=async()=>{
- const pw=$('newPassword').value;
- if(!user){msg('passwordStatus','먼저 로그인해 주세요.');return}
- if(pw.length<6){msg('passwordStatus','새 비밀번호는 6자 이상 입력해 주세요.');return}
- msg('passwordStatus','비밀번호 변경 중…');
- const {error}=await supabase.auth.updateUser({password:pw});
- if(error){msg('passwordStatus','변경 실패: '+error.message);return}
- $('newPassword').value='';
- msg('passwordStatus','비밀번호를 변경했어요. 다음 로그인부터 새 비밀번호를 사용하면 돼요. 💗');
-};
 async function loadEntries(){if(!user)return;msg('saveStatus','기록을 불러오는 중…');const {data,error}=await supabase.from('journal_entries').select('*').order('entry_date',{ascending:false}).order('updated_at',{ascending:false});if(error){msg('saveStatus','불러오기 실패: '+error.message+' (SQL 설정을 확인해 주세요.)');return}entries=data||[];render();msg('saveStatus','클라우드 기록을 불러왔어요.')}
 function vals(){return fields[type].map(id=>$(id).value.trim())}
 function clearForm(){[...fields.praise,...fields.thanks].forEach(id=>$(id).value='');$('entryDate').value=today();editing=null;$('saveBtn').textContent='기록 저장하기'}
