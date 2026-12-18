@@ -62,7 +62,16 @@ footer{text-align:center;color:#b49ca6;font-size:11px;line-height:1.6;padding:16
 <label for="password">비밀번호</label><input id="password" type="password" placeholder="6자 이상" autocomplete="current-password">
 <div class="row" style="margin-top:12px"><button class="primary" id="signinBtn">로그인</button><button class="secondary" id="signupBtn">회원가입</button></div>
 <div class="status" id="authStatus"></div>
-<button class="secondary" id="forgotPasswordBtn" type="button" style="width:100%;margin-top:10px">비밀번호를 잊으셨나요?</button>
+<button class="secondary" id="forgotPasswordBtn" type="button" style="width:100%;margin-top:10px">비밀번호 변경하기</button>
+</div>
+<div id="resetRequestBox" class="hidden">
+<h2>비밀번호 변경</h2>
+<p class="small">가입한 이메일 주소로 비밀번호 재설정 링크를 보내드릴게요.</p>
+<label for="resetEmail">이메일</label>
+<input id="resetEmail" type="email" placeholder="you@example.com" autocomplete="email">
+<button class="primary" id="sendResetEmailBtn" style="width:100%;margin-top:12px">재설정 링크 보내기</button>
+<button class="secondary" id="backToLoginBtn" style="width:100%;margin-top:8px">로그인 화면으로 돌아가기</button>
+<div class="status" id="resetRequestStatus"></div>
 </div>
 <div id="resetPasswordBox" class="hidden">
 <label for="recoveryPassword">새 비밀번호</label>
@@ -102,7 +111,7 @@ let supabase=null,user=null,entries=[],type='praise',editing=null;
 const today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 $('entryDate').value=today();
 function msg(id,s){$(id).textContent=s}
-function showAuth(){ $('setupPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');$('appPanel').classList.toggle('hidden',!user);$('authForms').classList.toggle('hidden',!!user);$('who').textContent=user?.email||''}
+function showAuth(){ $('setupPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');$('appPanel').classList.toggle('hidden',!user);$('authForms').classList.toggle('hidden',!!user);$('resetRequestBox').classList.add('hidden');$('who').textContent=user?.email||''}
 async function connect(url,key){
  if(!window.supabase){throw Error('Supabase 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')}
  if(!/^https:\/\/[a-zA-Z0-9-]+\.supabase\.co$/.test(url))throw Error('Project URL 형식을 확인해 주세요.');
@@ -132,16 +141,27 @@ $('connectBtn').onclick=async()=>{msg('setupStatus','연결 중…');try{await c
 try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c){$('projectUrl').value=c.url;$('anonKey').value=c.key;connect(c.url,c.key).catch(e=>msg('setupStatus',e.message||'연결 실패'))}}catch(e){}
 $('signupBtn').onclick=async()=>{msg('authStatus','가입 처리 중…');try{const {data,error}=await supabase.auth.signUp({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(data.session){user=data.user;showAuth();await loadEntries()}else msg('authStatus','가입 요청을 보냈어요. 이메일 인증을 완료한 뒤 로그인해 주세요.')}catch(e){msg('authStatus',e.message)}};
 $('signinBtn').onclick=async()=>{msg('authStatus','로그인 중…');try{const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;user=data.user;showAuth();await loadEntries()}catch(e){msg('authStatus',e.message)}};
-$('forgotPasswordBtn').onclick=async()=>{
- const email=$('email').value.trim();
- if(!email){msg('authStatus','가입한 이메일 주소를 먼저 입력해 주세요.');$('email').focus();return}
- if(!supabase){msg('authStatus','데이터베이스에 먼저 연결해 주세요.');return}
- if(!/^https?:$/.test(window.location.protocol)){msg('authStatus','이 기능은 웹 주소(https://)로 접속했을 때 사용할 수 있어요.');return}
- msg('authStatus','비밀번호 재설정 이메일을 보내는 중…');
+$('forgotPasswordBtn').onclick=()=>{
+ $('resetEmail').value=$('email').value.trim();
+ $('authForms').classList.add('hidden');
+ $('resetRequestBox').classList.remove('hidden');
+ msg('resetRequestStatus','');
+};
+$('backToLoginBtn').onclick=()=>{
+ $('resetRequestBox').classList.add('hidden');
+ $('authForms').classList.remove('hidden');
+ msg('authStatus','');
+};
+$('sendResetEmailBtn').onclick=async()=>{
+ const email=$('resetEmail').value.trim();
+ if(!email){msg('resetRequestStatus','가입한 이메일 주소를 입력해 주세요.');$('resetEmail').focus();return}
+ if(!supabase){msg('resetRequestStatus','데이터베이스에 먼저 연결해 주세요.');return}
+ if(!/^https?:$/.test(window.location.protocol)){msg('resetRequestStatus','이 기능은 웹 주소(https://)로 접속했을 때 사용할 수 있어요.');return}
+ msg('resetRequestStatus','비밀번호 재설정 이메일을 보내는 중…');
  const redirectTo=window.location.origin+window.location.pathname+window.location.search;
  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo});
- if(error){msg('authStatus','메일 발송 실패: '+error.message);return}
- msg('authStatus','비밀번호 재설정 링크를 이메일로 보냈어요. 메일함과 스팸함을 확인해 주세요.');
+ if(error){msg('resetRequestStatus','메일 발송 실패: '+error.message);return}
+ msg('resetRequestStatus','재설정 링크를 이메일로 보냈어요. 메일함과 스팸함을 확인해 주세요.');
 };
 $('saveRecoveryPasswordBtn').onclick=async()=>{
  const pw=$('recoveryPassword').value, confirmPw=$('recoveryPasswordConfirm').value;
