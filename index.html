@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff1f5">
+<title>오늘의 마음 기록</title>
+<style>
+:root{--pink:#e98ca8;--deep:#c95f82;--pale:#fff1f5;--bg:#fff8fa;--ink:#493740;--muted:#987f89;--line:#f2dce4}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#fff1f5,#fff 62%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;min-height:100vh}
+.wrap{width:min(100%,560px);margin:auto;padding:22px 17px calc(32px + env(safe-area-inset-bottom))}
+header{padding:10px 4px 20px}.eyebrow{font-size:11px;letter-spacing:.13em;color:var(--deep);font-weight:800}
+h1{font-size:27px;margin:8px 0 6px;letter-spacing:-.05em}.sub{font-size:13px;color:var(--muted);line-height:1.6}
+.panel,.entry{background:white;border:1px solid var(--line);border-radius:19px;padding:17px;box-shadow:0 8px 24px #9e60700b;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 12px}.small{font-size:12px;color:var(--muted);line-height:1.6}
+label{font-size:12px;font-weight:750;display:block;margin:10px 0 6px}
+input,textarea{width:100%;font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;background:#fffafb;outline:none}
+input:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 3px #e98ca81c}
+textarea{min-height:104px;resize:vertical;line-height:1.65}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 14px;font-weight:750}
+.primary{background:var(--pink);color:white}.secondary{background:#fff6f9;color:var(--deep);border:1px solid var(--line)}
+.danger{background:white;color:#b46c82;border:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.hidden{display:none!important}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tab{background:#fff8fa;color:var(--muted);border:1px solid var(--line)}.tab.active{background:var(--pink);color:white;border-color:var(--pink)}
+.date-row{display:flex;justify-content:space-between;align-items:center;gap:8px}.date-row input{max-width:175px;padding:9px}
+.status{min-height:19px;font-size:12px;color:var(--deep);margin-top:8px}
+.log-head{display:flex;justify-content:space-between;align-items:center;margin:22px 3px 10px}
+.entry-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.entry-date{font-size:12px;color:var(--deep);font-weight:800}
+.pill{background:var(--pale);color:var(--deep);font-size:11px;border-radius:20px;padding:5px 8px}
+.entry-text{font-size:14px;white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere}.entry-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:10px}
+.entry-actions button{font-size:11px;padding:7px 10px}.empty{text-align:center;color:#b49ca6;padding:25px 10px;font-size:13px;line-height:1.7}
+.authline{display:flex;justify-content:space-between;align-items:center;gap:8px}.email{font-size:12px;overflow-wrap:anywhere;color:var(--deep)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+footer{text-align:center;color:#b49ca6;font-size:11px;line-height:1.6;padding:16px 0}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body><main class="wrap">
+<header><div class="eyebrow">A LITTLE KINDNESS, EVERY DAY</div><h1>오늘의 마음 기록 🌷</h1><div class="sub">나를 칭찬하고, 고마운 순간을 모아두는 작은 기록장</div></header>
+
+<section class="panel" id="setupPanel">
+<h2>처음 한 번만 연결해 주세요</h2>
+<p class="small">Supabase 프로젝트의 Project URL과 anon/public 키를 입력하면 클라우드 저장을 사용할 수 있어요. 이 정보는 브라우저에만 저장됩니다. <b>service_role 키는 절대 입력하지 마세요.</b></p>
+<label for="projectUrl">Project URL</label><input id="projectUrl" value="https://vfurxzriatwkcfwbctio.supabase.co" placeholder="https://xxxxxxxx.supabase.co" autocomplete="url">
+<label for="anonKey">anon / publishable key</label><input id="anonKey" value="sb_publishable_g8bctXdHKzhj-e2nPsmjDg_SAaI9wiR" placeholder="sb_publishable_... 또는 공개 anon 키" autocomplete="off">
+<button class="primary" id="connectBtn" style="width:100%;margin-top:12px">데이터베이스 연결</button>
+<div class="status" id="setupStatus"></div>
+</section>
+
+<section class="panel hidden" id="authPanel">
+<div class="authline"><div><h2 style="margin:0">내 계정</h2><div class="email" id="who"></div></div><button class="secondary" id="logoutBtn">로그아웃</button></div>
+<hr>
+<div id="changePasswordBox">
+<label for="newPassword">새 비밀번호 설정</label>
+<input id="newPassword" type="password" minlength="6" placeholder="새 비밀번호 6자 이상" autocomplete="new-password">
+<button class="secondary" id="changePasswordBtn" style="width:100%;margin-top:9px">비밀번호 변경하기</button>
+<div class="status" id="passwordStatus"></div>
+</div>
+<div id="authForms">
+<label for="email">이메일</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+<label for="password">비밀번호</label><input id="password" type="password" placeholder="6자 이상" autocomplete="current-password">
+<div class="row" style="margin-top:12px"><button class="primary" id="signinBtn">로그인</button><button class="secondary" id="signupBtn">회원가입</button></div>
+<div class="status" id="authStatus"></div>
+<button class="secondary" id="forgotPasswordBtn" type="button" style="width:100%;margin-top:10px">비밀번호를 잊으셨나요?</button>
+</div>
+<div id="resetPasswordBox" class="hidden">
+<label for="recoveryPassword">새 비밀번호</label>
+<input id="recoveryPassword" type="password" minlength="6" placeholder="새 비밀번호 6자 이상" autocomplete="new-password">
+<label for="recoveryPasswordConfirm">새 비밀번호 확인</label>
+<input id="recoveryPasswordConfirm" type="password" minlength="6" placeholder="새 비밀번호 다시 입력" autocomplete="new-password">
+<button class="primary" id="saveRecoveryPasswordBtn" style="width:100%;margin-top:12px">새 비밀번호 저장하기</button>
+<div class="status" id="recoveryStatus"></div>
+</div>
+</section>
+
+<section id="appPanel" class="hidden">
+<nav class="tabs"><button class="tab active" id="praiseTab">💗 자기칭찬</button><button class="tab" id="thanksTab">🌼 감사일기</button></nav>
+<section class="panel">
+<div class="date-row"><label for="entryDate" style="margin:0">기록 날짜</label><input type="date" id="entryDate"></div>
+<div id="praiseForm">
+<label for="praise1">오늘 내가 잘한 일</label><textarea id="praise1" placeholder="예: 피곤했지만 출근했고, 해야 할 일을 하나 끝냈다."></textarea>
+<label for="praise2">오늘 나에게 해주고 싶은 말</label><textarea id="praise2" placeholder="예: 오늘도 애썼어. 완벽하지 않아도 충분해."></textarea>
+</div>
+<div id="thanksForm" class="hidden">
+<label for="thanks1">오늘 고마웠던 순간</label><textarea id="thanks1" placeholder="예: 따뜻한 밥을 먹을 수 있어서 좋았다."></textarea>
+<label for="thanks2">그 순간이 고마웠던 이유</label><textarea id="thanks2" placeholder="예: 잠깐이라도 마음이 편안해졌으니까."></textarea>
+</div>
+<div class="row" style="margin-top:13px"><button class="primary" id="saveBtn">기록 저장하기</button><button class="secondary" id="clearBtn">새로 쓰기</button></div>
+<div class="status" id="saveStatus"></div>
+</section>
+<div class="log-head"><h2>지난 기록</h2><span class="small" id="count">0개의 기록</span></div>
+<div id="logList"></div><div class="empty hidden" id="empty">아직 저장된 기록이 없어요.<br>오늘의 작은 마음부터 남겨보세요. 🌸</div>
+</section>
+<footer>계정에 연결된 클라우드 데이터베이스에 기록을 저장합니다.<br>본인의 계정으로 로그인한 기기에서 기록을 확인할 수 있어요.</footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), KEY='heart-journal-supabase-config';
+const fields={praise:['praise1','praise2'],thanks:['thanks1','thanks2']}, labels={praise:'자기칭찬',thanks:'감사일기'};
+let supabase=null,user=null,entries=[],type='praise',editing=null;
+const today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+$('entryDate').value=today();
+function msg(id,s){$(id).textContent=s}
+function showAuth(){ $('setupPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');$('appPanel').classList.toggle('hidden',!user);$('authForms').classList.toggle('hidden',!!user);$('who').textContent=user?.email||''}
+async function connect(url,key){
+ if(!window.supabase){throw Error('Supabase 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')}
+ if(!/^https:\/\/[a-zA-Z0-9-]+\.supabase\.co$/.test(url))throw Error('Project URL 형식을 확인해 주세요.');
+ if(!key.trim())throw Error('공개 anon/publishable 키를 입력해 주세요.');
+ supabase=window.supabase.createClient(url,key);
+ const {data,error}=await supabase.auth.getSession();if(error)throw error;
+ localStorage.setItem(KEY,JSON.stringify({url,key}));
+ $('setupPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');
+ if(data.session){user=data.session.user;showAuth();await loadEntries()}
+ else showAuth();
+ supabase.auth.onAuthStateChange((event,session)=>{setTimeout(async()=>{
+ user=session?.user||null;
+ if(event==='PASSWORD_RECOVERY'){
+  $('authPanel').classList.remove('hidden');
+  $('appPanel').classList.add('hidden');
+  $('authForms').classList.add('hidden');
+  $('resetPasswordBox').classList.remove('hidden');
+  $('who').textContent=user?.email||'';
+  return;
+ }
+ if(event==='SIGNED_IN'||event==='USER_UPDATED')$('resetPasswordBox').classList.add('hidden');
+ showAuth();
+ if(user)await loadEntries();else{entries=[];render()}
+},0)});
+}
+$('connectBtn').onclick=async()=>{msg('setupStatus','연결 중…');try{await connect($('projectUrl').value.trim(),$('anonKey').value.trim());msg('setupStatus','연결됐어요. 로그인하거나 회원가입해 주세요.')}catch(e){msg('setupStatus',e.message||'연결에 실패했어요.')}};
+try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c){$('projectUrl').value=c.url;$('anonKey').value=c.key;connect(c.url,c.key).catch(e=>msg('setupStatus',e.message||'연결 실패'))}}catch(e){}
+$('signupBtn').onclick=async()=>{msg('authStatus','가입 처리 중…');try{const {data,error}=await supabase.auth.signUp({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(data.session){user=data.user;showAuth();await loadEntries()}else msg('authStatus','가입 요청을 보냈어요. 이메일 인증을 완료한 뒤 로그인해 주세요.')}catch(e){msg('authStatus',e.message)}};
+$('signinBtn').onclick=async()=>{msg('authStatus','로그인 중…');try{const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;user=data.user;showAuth();await loadEntries()}catch(e){msg('authStatus',e.message)}};
+$('forgotPasswordBtn').onclick=async()=>{
+ const email=$('email').value.trim();
+ if(!email){msg('authStatus','가입한 이메일 주소를 먼저 입력해 주세요.');$('email').focus();return}
+ if(!supabase){msg('authStatus','데이터베이스에 먼저 연결해 주세요.');return}
+ if(!/^https?:$/.test(window.location.protocol)){msg('authStatus','이 기능은 웹 주소(https://)로 접속했을 때 사용할 수 있어요.');return}
+ msg('authStatus','비밀번호 재설정 이메일을 보내는 중…');
+ const redirectTo=window.location.origin+window.location.pathname+window.location.search;
+ const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo});
+ if(error){msg('authStatus','메일 발송 실패: '+error.message);return}
+ msg('authStatus','비밀번호 재설정 링크를 이메일로 보냈어요. 메일함과 스팸함을 확인해 주세요.');
+};
+$('saveRecoveryPasswordBtn').onclick=async()=>{
+ const pw=$('recoveryPassword').value, confirmPw=$('recoveryPasswordConfirm').value;
+ if(pw.length<6){msg('recoveryStatus','새 비밀번호는 6자 이상 입력해 주세요.');return}
+ if(pw!==confirmPw){msg('recoveryStatus','두 비밀번호가 서로 달라요. 다시 확인해 주세요.');return}
+ msg('recoveryStatus','비밀번호 변경 중…');
+ const {error}=await supabase.auth.updateUser({password:pw});
+ if(error){msg('recoveryStatus','변경 실패: '+error.message+' 링크가 만료되었다면 재설정 이메일을 다시 요청해 주세요.');return}
+ $('recoveryPassword').value='';$('recoveryPasswordConfirm').value='';
+ $('resetPasswordBox').classList.add('hidden');
+ showAuth();
+ await loadEntries();
+ msg('passwordStatus','비밀번호를 새롭게 설정했어요. 다음 로그인부터 새 비밀번호를 사용하면 돼요. 💗');
+};
+$('logoutBtn').onclick=async()=>{if(supabase)await supabase.auth.signOut();user=null;entries=[];showAuth();render()};
+$('changePasswordBtn').onclick=async()=>{
+ const pw=$('newPassword').value;
+ if(!user){msg('passwordStatus','먼저 로그인해 주세요.');return}
+ if(pw.length<6){msg('passwordStatus','새 비밀번호는 6자 이상 입력해 주세요.');return}
+ msg('passwordStatus','비밀번호 변경 중…');
+ const {error}=await supabase.auth.updateUser({password:pw});
+ if(error){msg('passwordStatus','변경 실패: '+error.message);return}
+ $('newPassword').value='';
+ msg('passwordStatus','비밀번호를 변경했어요. 다음 로그인부터 새 비밀번호를 사용하면 돼요. 💗');
+};
+async function loadEntries(){if(!user)return;msg('saveStatus','기록을 불러오는 중…');const {data,error}=await supabase.from('journal_entries').select('*').order('entry_date',{ascending:false}).order('updated_at',{ascending:false});if(error){msg('saveStatus','불러오기 실패: '+error.message+' (SQL 설정을 확인해 주세요.)');return}entries=data||[];render();msg('saveStatus','클라우드 기록을 불러왔어요.')}
+function vals(){return fields[type].map(id=>$(id).value.trim())}
+function clearForm(){[...fields.praise,...fields.thanks].forEach(id=>$(id).value='');$('entryDate').value=today();editing=null;$('saveBtn').textContent='기록 저장하기'}
+function setType(t){type=t;$('praiseTab').classList.toggle('active',t==='praise');$('thanksTab').classList.toggle('active',t==='thanks');$('praiseForm').classList.toggle('hidden',t!=='praise');$('thanksForm').classList.toggle('hidden',t!=='thanks');msg('saveStatus','')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){const list=$('logList');list.innerHTML='';$('count').textContent=entries.length+'개의 기록';$('empty').classList.toggle('hidden',entries.length>0);entries.forEach(e=>{const d=document.createElement('article');d.className='entry';d.innerHTML=`<div class="entry-top"><span class="entry-date">${esc(e.entry_date.replaceAll('-','.'))}</span><span class="pill">${labels[e.kind]}</span></div><div class="entry-text">${[e.part1,e.part2].filter(Boolean).map(esc).join('\n\n')}</div><div class="entry-actions"><button class="secondary" data-edit="${e.id}">불러와 수정</button><button class="danger" data-del="${e.id}">삭제</button></div>`;list.appendChild(d)})}
+$('praiseTab').onclick=()=>setType('praise');$('thanksTab').onclick=()=>setType('thanks');$('clearBtn').onclick=clearForm;
+$('saveBtn').onclick=async()=>{if(!user){msg('saveStatus','먼저 로그인해 주세요.');return}const parts=vals(),date=$('entryDate').value;if(!date){msg('saveStatus','날짜를 선택해 주세요.');return}if(!parts.some(Boolean)){msg('saveStatus','한 줄이라도 적어주면 저장할 수 있어요.');return}msg('saveStatus','저장 중…');const row={user_id:user.id,kind:type,entry_date:date,part1:parts[0],part2:parts[1],updated_at:new Date().toISOString()};let result;if(editing){result=await supabase.from('journal_entries').update(row).eq('id',editing).select().single()}else{result=await supabase.from('journal_entries').upsert(row,{onConflict:'user_id,kind,entry_date'}).select().single()}if(result.error){msg('saveStatus','저장 실패: '+result.error.message);return}await loadEntries();clearForm();msg('saveStatus','소중한 기록을 저장했어요. 💗')};
+$('logList').onclick=async ev=>{const eb=ev.target.closest('[data-edit]'),db=ev.target.closest('[data-del]');if(eb){const e=entries.find(x=>x.id===eb.dataset.edit);if(!e)return;setType(e.kind);$('entryDate').value=e.entry_date;fields[e.kind].forEach((id,i)=>$(id).value=i===0?e.part1:e.part2);editing=e.id;$('saveBtn').textContent='수정 내용 저장하기';window.scrollTo({top:0,behavior:'smooth'})}if(db){if(!confirm('이 기록을 삭제할까요?'))return;const {error}=await supabase.from('journal_entries').delete().eq('id',db.dataset.del);if(error){msg('saveStatus','삭제 실패: '+error.message);return}entries=entries.filter(e=>e.id!==db.dataset.del);render();if(editing===db.dataset.del)clearForm();msg('saveStatus','기록을 삭제했어요.')}}
+})();
+</script></body></html>
