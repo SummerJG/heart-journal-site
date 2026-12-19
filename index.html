@@ -33,13 +33,13 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 14px
 .authline{display:flex;justify-content:space-between;align-items:center;gap:8px}.email{font-size:12px;overflow-wrap:anywhere;color:var(--deep)}
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 footer{text-align:center;color:#b49ca6;font-size:11px;line-height:1.6;padding:16px 0}
-.app-switcher{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.app-switch{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:15px;background:#fff;color:var(--muted)}.app-switch span{grid-row:1/3;font-size:23px}.app-switch b{font-size:14px;color:var(--ink)}.app-switch small{font-size:10px;color:var(--muted)}.app-switch.active{border-color:var(--pink);background:#fff1f5;box-shadow:0 4px 14px #9e607010}.app-switch#studyAppButton.active{border-color:#a8b99d;background:#f0f4eb}.app-switch#studyAppButton.active b{color:#526b4d}
+
 
 .header-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.header-title-row h1{min-width:0}
 
 @media(max-width:560px){.tabs{grid-template-columns:repeat(2,1fr)}.tabs .tab{font-size:12px;padding:10px 5px}}
 </style>
-<link rel="stylesheet" href="./study.css">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body><main class="wrap">
@@ -83,7 +83,6 @@ footer{text-align:center;color:#b49ca6;font-size:11px;line-height:1.6;padding:16
 </div>
 </section>
 
-<nav class="app-switcher hidden" id="appSwitcher" aria-label="앱 선택"><button class="app-switch active" id="heartAppButton" type="button"><span>🌷</span><b>하트저니</b><small>마음 기록</small></button><button class="app-switch" id="studyAppButton" type="button"><span>📚</span><b>암기실</b><small>학습과 복습</small></button></nav>
 <section id="appPanel" class="hidden">
 <nav class="tabs"><button class="tab active" id="praiseTab">💗 자기칭찬</button><button class="tab" id="thanksTab">🌼 감사일기</button></nav>
 <section class="panel">
@@ -103,33 +102,17 @@ footer{text-align:center;color:#b49ca6;font-size:11px;line-height:1.6;padding:16
 <div id="logList"></div><div class="empty hidden" id="empty">아직 저장된 기록이 없어요.<br>오늘의 작은 마음부터 남겨보세요. 🌸</div>
 </section>
 </section>
-<section id="studyPanel" class="study-area hidden">
-  <div class="study-intro"><div><p class="study-eyebrow">DAILY STUDY NOTE</p><h2>오늘도 한 조각씩.</h2><p class="study-muted">배운 내용을 쭉 적고, 중요한 부분만 표시해.</p></div><div class="study-stats"><strong id="studyNoteCount">0</strong> 학습 노트 · <strong id="studyQuestionCount">0</strong> 출제 항목</div></div>
-  <nav class="study-major" id="studyMajor"></nav><nav class="study-subjects" id="studySubjects"></nav>
-  <nav class="study-work-tabs"><button class="active" data-study-tab="write">✎ 학습 노트</button><button data-study-tab="quiz">▤ 빈칸 훈련</button><button data-study-tab="manage">◷ 학습 기록</button></nav>
-  <section id="studyWriteView" class="study-paper">
-    <div class="study-paper-head"><strong id="studySubjectTitle">전공 / 국어교육론</strong><label>학습 날짜 <input id="studyDate" type="date"></label></div>
-    <div class="study-toolbar"><button id="studyHighlight">▰ 형광펜 표시</button><button id="studyConcept">＋ 개념 번호 붙이기</button></div>
-    <div id="studyEditor" class="study-editor" contenteditable="true" data-placeholder="오늘 배운 내용을 여기부터 쭉 적어 봐.&#10;&#10;개념이 바뀔 때마다 ‘개념 번호 붙이기’를 눌러 구분하면 돼."></div>
-    <p class="study-muted">형광펜 표시와 따옴표 안 표현은 자동으로 출제 후보가 돼.</p>
-    <div class="study-actions"><button class="study-action primary" id="studySave">학습 노트 저장</button><button class="study-action" id="studyCurrentQuiz">이 노트에서 문제 풀기</button><button class="study-action" id="studyAllQuiz">전체 랜덤 복습</button></div>
-  </section>
-  <section id="studyQuizView" class="study-paper hidden"><div class="study-paper-head"><strong>빈칸 훈련</strong><span id="studyQuizCount" class="study-muted">준비 필요</span></div><div id="studyQuizBody"></div></section>
-  <section id="studyManageView" class="study-paper hidden"><strong>학습 기록</strong><div id="studyArchive" class="study-archive"></div><button class="study-action" id="studyArchiveQuiz">전체 출제 항목 복습</button></section>
-  <p id="studyFeedback" class="study-feedback hidden"></p>
-</section>
-</section>
 <footer>계정에 연결된 클라우드 데이터베이스에 기록을 저장합니다.<br>본인의 계정으로 로그인한 기기에서 기록을 확인할 수 있어요.</footer>
 </main>
 <script>
 (()=>{
 const $=id=>document.getElementById(id), KEY='heart-journal-supabase-config';
 const fields={praise:['praise1','praise2'],thanks:['thanks1','thanks2']}, labels={praise:'자기칭찬',thanks:'감사일기'};
-let supabase=null,user=null,entries=[],type='praise',editing=null,activeApp='heart';
+let supabase=null,user=null,entries=[],type='praise',editing=null;
 const today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 $('entryDate').value=today();
 function msg(id,s){$(id).textContent=s}
-function showAuth(){ $('setupPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');$('authForms').classList.toggle('hidden',!!user);$('resetRequestBox').classList.add('hidden');$('who').textContent=user?.email||'';showApp()}
+function showAuth(){ $('setupPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');$('appPanel').classList.toggle('hidden',!user);$('authForms').classList.toggle('hidden',!!user);$('resetRequestBox').classList.add('hidden');$('who').textContent=user?.email||''}
 async function connect(url,key){
  if(!window.supabase){throw Error('Supabase 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')}
  if(!/^https:\/\/[a-zA-Z0-9-]+\.supabase\.co$/.test(url))throw Error('Project URL 형식을 확인해 주세요.');
@@ -138,7 +121,7 @@ async function connect(url,key){
  const {data,error}=await supabase.auth.getSession();if(error)throw error;
  localStorage.setItem(KEY,JSON.stringify({url,key}));
  $('setupPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');
- if(data.session){user=data.session.user;showAuth();await loadEntries();showApp()}
+ if(data.session){user=data.session.user;showAuth();await loadEntries()}
  else showAuth();
  supabase.auth.onAuthStateChange((event,session)=>{setTimeout(async()=>{
  user=session?.user||null;
@@ -152,13 +135,13 @@ async function connect(url,key){
  }
  if(event==='SIGNED_IN'||event==='USER_UPDATED')$('resetPasswordBox').classList.add('hidden');
  showAuth();
- if(user)await loadEntries();else{entries=[];render();activeApp='heart'} showApp(); if(event==='SIGNED_IN')window.dispatchEvent(new Event('heart-journal-auth-ready'));
+ if(user)await loadEntries();else{entries=[];render()}
 },0)});
 }
 $('connectBtn').onclick=async()=>{msg('setupStatus','연결 중…');try{await connect($('projectUrl').value.trim(),$('anonKey').value.trim());msg('setupStatus','연결됐어요. 로그인하거나 회원가입해 주세요.')}catch(e){msg('setupStatus',e.message||'연결에 실패했어요.')}};
 try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c){$('projectUrl').value=c.url;$('anonKey').value=c.key;connect(c.url,c.key).catch(e=>msg('setupStatus',e.message||'연결 실패'))}}catch(e){}
-$('signupBtn').onclick=async()=>{msg('authStatus','가입 처리 중…');try{const {data,error}=await supabase.auth.signUp({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(data.session){user=data.user;showAuth();await loadEntries();showApp()}else msg('authStatus','가입 요청을 보냈어요. 이메일 인증을 완료한 뒤 로그인해 주세요.')}catch(e){msg('authStatus',e.message)}};
-$('signinBtn').onclick=async()=>{msg('authStatus','로그인 중…');try{const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;user=data.user;showAuth();await loadEntries();showApp()}catch(e){msg('authStatus',e.message)}};
+$('signupBtn').onclick=async()=>{msg('authStatus','가입 처리 중…');try{const {data,error}=await supabase.auth.signUp({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(data.session){user=data.user;showAuth();await loadEntries()}else msg('authStatus','가입 요청을 보냈어요. 이메일 인증을 완료한 뒤 로그인해 주세요.')}catch(e){msg('authStatus',e.message)}};
+$('signinBtn').onclick=async()=>{msg('authStatus','로그인 중…');try{const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;user=data.user;showAuth();await loadEntries()}catch(e){msg('authStatus',e.message)}};
 $('forgotPasswordBtn').onclick=()=>{
  $('resetEmail').value=$('email').value.trim();
  $('authForms').classList.add('hidden');
@@ -194,20 +177,17 @@ $('saveRecoveryPasswordBtn').onclick=async()=>{
  await loadEntries();
  msg('passwordStatus','비밀번호를 새롭게 설정했어요. 다음 로그인부터 새 비밀번호를 사용하면 돼요. 💗');
 };
-$('logoutBtn').onclick=async()=>{if(supabase)await supabase.auth.signOut();user=null;entries=[];activeApp='heart';showAuth();render()};
+$('logoutBtn').onclick=async()=>{if(supabase)await supabase.auth.signOut();user=null;entries=[];showAuth();render()};
 async function loadEntries(){if(!user)return;msg('saveStatus','기록을 불러오는 중…');const {data,error}=await supabase.from('journal_entries').select('*').order('entry_date',{ascending:false}).order('updated_at',{ascending:false});if(error){msg('saveStatus','불러오기 실패: '+error.message+' (SQL 설정을 확인해 주세요.)');return}entries=data||[];render();msg('saveStatus','클라우드 기록을 불러왔어요.')}
 function vals(){return fields[type].map(id=>$(id).value.trim())}
 function clearForm(){[...fields.praise,...fields.thanks].forEach(id=>$(id).value='');$('entryDate').value=today();editing=null;$('saveBtn').textContent='기록 저장하기'}
 function setType(t){type=t;$('praiseTab').classList.toggle('active',t==='praise');$('thanksTab').classList.toggle('active',t==='thanks');$('praiseForm').classList.toggle('hidden',t!=='praise');$('thanksForm').classList.toggle('hidden',t!=='thanks');msg('saveStatus','')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){const list=$('logList');list.innerHTML='';$('count').textContent=entries.length+'개의 기록';$('empty').classList.toggle('hidden',entries.length>0);entries.forEach(e=>{const d=document.createElement('article');d.className='entry';d.innerHTML=`<div class="entry-top"><span class="entry-date">${esc(e.entry_date.replaceAll('-','.'))}</span><span class="pill">${labels[e.kind]}</span></div><div class="entry-text">${[e.part1,e.part2].filter(Boolean).map(esc).join('\n\n')}</div><div class="entry-actions"><button class="secondary" data-edit="${e.id}">불러와 수정</button><button class="danger" data-del="${e.id}">삭제</button></div>`;list.appendChild(d)})}
-function showApp(){const loggedIn=!!user;$('appSwitcher').classList.toggle('hidden',!loggedIn);$('appPanel').classList.toggle('hidden',!loggedIn||activeApp!=='heart');$('studyPanel').classList.toggle('hidden',!loggedIn||activeApp!=='study');$('heartAppButton').classList.toggle('active',activeApp==='heart');$('studyAppButton').classList.toggle('active',activeApp==='study')}
-$('heartAppButton').onclick=()=>{activeApp='heart';showApp()};
-$('studyAppButton').onclick=()=>{activeApp='study';showApp()};
 $('clearBtn').onclick=clearForm;
 $('saveBtn').onclick=async()=>{if(!user){msg('saveStatus','먼저 로그인해 주세요.');return}const parts=vals(),date=$('entryDate').value;if(!date){msg('saveStatus','날짜를 선택해 주세요.');return}if(!parts.some(Boolean)){msg('saveStatus','한 줄이라도 적어주면 저장할 수 있어요.');return}msg('saveStatus','저장 중…');const row={user_id:user.id,kind:type,entry_date:date,part1:parts[0],part2:parts[1],updated_at:new Date().toISOString()};let result;if(editing){result=await supabase.from('journal_entries').update(row).eq('id',editing).select().single()}else{result=await supabase.from('journal_entries').upsert(row,{onConflict:'user_id,kind,entry_date'}).select().single()}if(result.error){msg('saveStatus','저장 실패: '+result.error.message);return}await loadEntries();clearForm();msg('saveStatus','소중한 기록을 저장했어요. 💗')};
 $('logList').onclick=async ev=>{const eb=ev.target.closest('[data-edit]'),db=ev.target.closest('[data-del]');if(eb){const e=entries.find(x=>x.id===eb.dataset.edit);if(!e)return;setType(e.kind);$('entryDate').value=e.entry_date;fields[e.kind].forEach((id,i)=>$(id).value=i===0?e.part1:e.part2);editing=e.id;$('saveBtn').textContent='수정 내용 저장하기';window.scrollTo({top:0,behavior:'smooth'})}if(db){if(!confirm('이 기록을 삭제할까요?'))return;const {error}=await supabase.from('journal_entries').delete().eq('id',db.dataset.del);if(error){msg('saveStatus','삭제 실패: '+error.message);return}entries=entries.filter(e=>e.id!==db.dataset.del);render();if(editing===db.dataset.del)clearForm();msg('saveStatus','기록을 삭제했어요.')}}
 })();
 </script>
-<script src="./study.js"></script>
+
 </body></html>
