@@ -1,0 +1,40 @@
+/* Study Hardy module */
+.study-area{margin-top:12px;padding:18px;border:1px solid #e5e8dc;border-radius:18px;background:#fffefa;color:#354238;font-family:inherit}
+.study-area *{box-sizing:border-box}
+.study-area .study-eyebrow{margin:0 0 6px;color:#74856c;font-size:10px;font-weight:800;letter-spacing:.12em}
+.study-area h2{margin:0;color:#354a3a;font-size:20px}
+.study-area .study-intro{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:16px}
+.study-area .study-stats{font-size:11px;color:#74856c;white-space:nowrap}
+.study-area .study-stats strong{font-size:18px;color:#526b4d;margin-right:3px}
+.study-area .study-major,.study-area .study-subjects,.study-area .study-work-tabs{display:flex;gap:7px;overflow-x:auto;margin:10px 0;padding-bottom:5px}
+.study-area button{font:inherit;cursor:pointer}
+.study-area .study-major button,.study-area .study-subjects button,.study-area .study-work-tabs button{flex:0 0 auto;padding:9px 12px;border:1px solid #e4e5dc;border-radius:20px;background:#fff;color:#687464;font-size:12px}
+.study-area .study-major button.active,.study-area .study-subjects button.active{background:#526b4d;color:#fff;border-color:#526b4d}
+.study-area .study-work-tabs{border-bottom:1px solid #e4e2d9}
+.study-area .study-work-tabs button{border:0;border-radius:0;background:transparent;color:#92968b}
+.study-area .study-work-tabs button.active{color:#526b4d;font-weight:800;border-bottom:2px solid #526b4d}
+.study-area .study-paper{padding:14px 0 0}
+.study-area .study-paper-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.study-area .study-paper-head label{margin:0;color:#8a9085;font-size:11px}
+.study-area input[type=date]{width:auto;padding:7px;border:1px solid #e7e5dc;border-radius:8px;background:white;color:#52614c}
+.study-area .study-toolbar{display:flex;gap:7px;flex-wrap:wrap;padding:8px;border:1px solid #ebe9e1;border-bottom:0;border-radius:10px 10px 0 0;background:#f5f5ef}
+.study-area .study-toolbar button,.study-area .study-action{padding:9px 11px;border:1px solid #d9dfd2;border-radius:9px;background:white;color:#5e7156;font-size:11px;font-weight:700}
+.study-area .study-editor{min-height:260px;padding:15px;border:1px solid #ebe9e1;border-radius:0 0 10px 10px;outline:none;color:#465144;font-size:13px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-area .study-editor:empty:before{content:attr(data-placeholder);color:#b2b5aa;white-space:pre-wrap}
+.study-area .study-editor:focus{border-color:#aebd9f}
+.study-area .study-editor mark,.study-area .study-editor span[style*="background-color"]{border-radius:3px;padding:1px 2px}
+.study-area .study-actions{display:flex;gap:8px;margin-top:12px}
+.study-area .study-action.primary{background:#526b4d;color:white;border-color:#526b4d}
+.study-area .study-feedback{margin:10px 0;padding:10px;border-radius:9px;background:#edf2e8;color:#5a7152;font-size:11px;line-height:1.6}
+.study-area .study-quiz-answer{display:grid;place-items:center;min-height:82px;padding:15px;border:1px dashed #cbd5c2;border-radius:12px;background:#f5f6f0;color:#3e5738;font-size:18px;font-weight:700;text-align:center}
+.study-area .study-quiz-meta{display:flex;justify-content:space-between;color:#84907d;font-size:11px;margin:10px 0}
+.study-area .study-quiz-input{min-height:70px;margin-top:10px}
+.study-area .study-review-actions{display:flex;gap:8px;margin-top:10px}
+.study-area .study-review-actions button{flex:1;padding:11px;border:1px solid #d9dfd2;border-radius:9px;background:white;color:#5e7156;font-weight:700}
+.study-area .study-review-actions button:last-child{background:#526b4d;color:white}
+.study-area .study-archive{display:grid;gap:7px;margin:12px 0}
+.study-area .study-archive button{display:flex;justify-content:space-between;gap:8px;text-align:left;padding:12px;border:1px solid #eae8df;border-radius:9px;background:#fff;color:#53644d;font-size:11px}
+.study-area .study-archive small{color:#96998f}
+.study-area .study-muted{color:#899084;font-size:11px;line-height:1.6}
+.study-area .hidden{display:none!important}
+@media(max-width:560px){.study-area{padding:14px}.study-area .study-intro{align-items:flex-start;flex-direction:column}.study-area .study-actions{flex-direction:column}.study-area .study-actions button{width:100%}.study-area .study-editor{min-height:230px}}
