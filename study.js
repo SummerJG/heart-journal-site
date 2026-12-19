@@ -23,5 +23,5 @@ root.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b
 $('studyDate').addEventListener('change',e=>{date=e.target.value;render();msg('')});
 $('studyEditor').addEventListener('input',()=>{notes[key()]=$('studyEditor').innerHTML;$('studyNoteCount').textContent=Object.keys(notes).length;msg('자동 저장 대기 중…');clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveNote(),900)});
 async function init(){try{const cfg=JSON.parse(localStorage.getItem('heart-journal-supabase-config')||'null');if(!cfg||!window.supabase){msg('먼저 Heart Journey 계정에 로그인해 줘.');return}db=window.supabase.createClient(cfg.url,cfg.key);const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;if(!user){msg('로그인한 뒤 학습실을 사용할 수 있어.');return}await migrateLocal();await load();}catch(e){msg('학습실 연결 오류: '+(e.message||e))}}
-render();init();
+render();window.addEventListener('heart-journal-auth-ready',()=>{init()});init();
 })();
