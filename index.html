@@ -147,7 +147,7 @@ async function connect(url,key){
  }
  if(event==='SIGNED_IN'||event==='USER_UPDATED')$('resetPasswordBox').classList.add('hidden');
  showAuth();
- if(user)await loadEntries();else{entries=[];render()}
+ if(user)await loadEntries();else{entries=[];render()} if(event==='SIGNED_IN')window.dispatchEvent(new Event('heart-journal-auth-ready'));
 },0)});
 }
 $('connectBtn').onclick=async()=>{msg('setupStatus','연결 중…');try{await connect($('projectUrl').value.trim(),$('anonKey').value.trim());msg('setupStatus','연결됐어요. 로그인하거나 회원가입해 주세요.')}catch(e){msg('setupStatus',e.message||'연결에 실패했어요.')}};
