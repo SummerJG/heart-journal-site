@@ -27,15 +27,15 @@ create table if not exists study.reviews (
 alter table study.notes enable row level security;
 alter table study.reviews enable row level security;
 
-create policy "Users manage their own study notes"
+create policy "Users can manage their own study notes"
 on study.notes for all to authenticated
-using (auth.uid() = user_id)
-with check (auth.uid() = user_id);
+using ((select auth.uid()) = user_id)
+with check ((select auth.uid()) = user_id);
 
-create policy "Users manage their own study reviews"
+create policy "Users can manage their own study reviews"
 on study.reviews for all to authenticated
-using (auth.uid() = user_id)
-with check (auth.uid() = user_id);
+using ((select auth.uid()) = user_id)
+with check ((select auth.uid()) = user_id);
 
 grant usage on schema study to authenticated;
 grant select, insert, update, delete on study.notes to authenticated;
