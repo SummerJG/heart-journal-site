@@ -3,13 +3,13 @@
   "name": "오늘의 마음 기록",
   "short_name": "마음 기록",
   "description": "나를 칭찬하고 고마운 순간을 모아두는 작은 기록장",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#FFF8FA",
   "theme_color": "#E98CA8",
   "lang": "ko",
   "icons": [
-    { "src": "/heart-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "./heart-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }
