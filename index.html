@@ -40,7 +40,7 @@ footer{text-align:center;color:#b49ca6;font-size:11px;line-height:1.6;padding:16
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body><main class="wrap">
-<header><div class="eyebrow">A LITTLE KINDNESS, EVERY DAY</div><h1>오늘의 마음 기록 🌷</h1><div class="sub">나를 칭찬하고, 고마운 순간을 모아두는 작은 기록장</div></header>
+<header><div class="eyebrow">A LITTLE KINDNESS, EVERY DAY</div><h1>오늘의 마음 기록 🌷</h1><div class="sub">오늘의 내가 오늘의 나에게 건네는 다정한 편지를 모아두는 기록장</div></header>
 
 <section class="panel" id="setupPanel">
 <h2>처음 한 번만 연결해 주세요</h2>
@@ -81,7 +81,7 @@ footer{text-align:center;color:#b49ca6;font-size:11px;line-height:1.6;padding:16
 </section>
 
 <section id="appPanel" class="hidden">
-<nav class="tabs"><button class="tab active" id="praiseTab">💗 자기칭찬</button><button class="tab" id="thanksTab">🌼 감사일기</button></nav>
+<nav class="tabs"><button class="tab active" id="praiseTab">💗 자기칭찬</button><button class="tab" id="thanksTab">💌 편지쓰기</button></nav>
 <section class="panel">
 <div class="date-row"><label for="entryDate" style="margin:0">기록 날짜</label><input type="date" id="entryDate"></div>
 <div id="praiseForm">
@@ -89,8 +89,8 @@ footer{text-align:center;color:#b49ca6;font-size:11px;line-height:1.6;padding:16
 <label for="praise2">오늘 나에게 해주고 싶은 말</label><textarea id="praise2" placeholder="예: 오늘도 애썼어. 완벽하지 않아도 충분해."></textarea>
 </div>
 <div id="thanksForm" class="hidden">
-<label for="thanks1">오늘 고마웠던 순간</label><textarea id="thanks1" placeholder="예: 따뜻한 밥을 먹을 수 있어서 좋았다."></textarea>
-<label for="thanks2">그 순간이 고마웠던 이유</label><textarea id="thanks2" placeholder="예: 잠깐이라도 마음이 편안해졌으니까."></textarea>
+<label for="thanks1">오늘의 나에게</label><textarea id="thanks1" placeholder="예: 오늘도 여기까지 오느라 수고했어."></textarea>
+<label for="thanks2">나에게 꼭 해주고 싶은 말</label><textarea id="thanks2" placeholder="예: 넌 충분히 잘하고 있어. 쉬어도 괜찮아. 모든 걸 오늘 다 해내지 않아도 돼."></textarea>
 </div>
 <div class="row" style="margin-top:13px"><button class="primary" id="saveBtn">기록 저장하기</button><button class="secondary" id="clearBtn">새로 쓰기</button></div>
 <div class="status" id="saveStatus"></div>
@@ -103,7 +103,7 @@ footer{text-align:center;color:#b49ca6;font-size:11px;line-height:1.6;padding:16
 <script>
 (()=>{
 const $=id=>document.getElementById(id), KEY='heart-journal-supabase-config';
-const fields={praise:['praise1','praise2'],thanks:['thanks1','thanks2']}, labels={praise:'자기칭찬',thanks:'감사일기'};
+const fields={praise:['praise1','praise2'],thanks:['thanks1','thanks2']}, labels={praise:'자기칭찬',thanks:'편지쓰기'};
 let supabase=null,user=null,entries=[],type='praise',editing=null;
 const today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 $('entryDate').value=today();
